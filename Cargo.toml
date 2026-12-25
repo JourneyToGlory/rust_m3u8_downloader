@@ -1,0 +1,20 @@
+[package]
+name = "study"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1.0.105"
+chrono = "0.4.45"
+clap = { version = "4.6.10", features = ["derive", "unicode", "wrap_help"] }
+colored = "3.1.1"
+futures = "0.3.34"
+indicatif = "0.18.6"
+quick-m3u8 = "0.8.0"
+reqwest = { version = "0.13.5", features = ["rustls"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread","macros","time","signal", "process"] }
+url = "2.5.9"
+aes = "0.8"
+cbc = "0.1"
+dialoguer = "0.12.1"
+

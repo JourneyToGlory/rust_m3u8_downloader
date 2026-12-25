@@ -1,0 +1,10 @@
+/target
+/.idea
+/.vscode
+/docs
+/downloads
+/CLAUDE.md
+/study.code-workspace
+/.github/copilot-instructions.md
+/ffmpeg.exe
+/ffmpeg
