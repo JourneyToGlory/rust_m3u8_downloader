@@ -24,7 +24,7 @@
 cargo build --release
 ```
 
-编译完成后程序位于 `target/release/study.exe`（Windows）或 `target/release/study`（macOS / Linux）。
+编译完成后程序位于 `target/release/m3u8dl.exe`（Windows）或 `target/release/m3u8dl`（macOS / Linux）。
 
 ## 用法
 
@@ -33,7 +33,7 @@ cargo build --release
 
 ```bash
 # 推荐写法：整个 URL 用双引号包起来
-study.exe "https://example.com/video/index.m3u8?appId=ncat&sign=xxxx&timestamp=123&ref=0"
+m3u8dl.exe "https://example.com/video/index.m3u8?appId=ncat&sign=xxxx&timestamp=123&ref=0"
 
 # 用 cargo run 时，用 -- 把 cargo 参数和程序参数隔开
 cargo run -- "https://example.com/video/index.m3u8?appId=ncat&sign=xxxx&timestamp=123&ref=0"
@@ -59,13 +59,13 @@ PowerShell 和 bash 下同样需要双引号（bash 中 `&` 会把命令放到�
 
 ```bash
 # 交互式选择清晰度（↑↓ 移动，回车确认）
-study.exe "https://example.com/video/index.m3u8"
+m3u8dl.exe "https://example.com/video/index.m3u8"
 
 # 自动选择最高画质，保存到 D:\videos，并发 16
-study.exe "https://example.com/video/index.m3u8" -q best -o "D:\videos" -t 16
+m3u8dl.exe "https://example.com/video/index.m3u8" -q best -o "D:\videos" -t 16
 
 # 带 Referer 和 Cookie 的请求
-study.exe "https://example.com/video/index.m3u8" -c "session=abc" -H "Referer: https://example.com/"
+m3u8dl.exe "https://example.com/video/index.m3u8" -c "session=abc" -H "Referer: https://example.com/"
 ```
 
 下载完成后，输出目录中会生成 `output.mp4`（已存在时自动命名为 `output_1.mp4`、`output_2.mp4`……，不会覆盖旧文件）。
