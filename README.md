@@ -26,31 +26,71 @@
 - 使用 FFmpeg 重新封装为 `.mp4`（`-c copy`，不重新编码、不损失画质）
 - 支持 Ctrl+C 取消任务
 
-## 从源码构建
+## 从源码构建（开发者）
 
-克隆或下载源码后，仓库源码本身**不包含 FFmpeg 二进制文件**（避免仓库体积膨胀）。自己编译运行需要自备 FFmpeg：
+> **注意：源码仓库里没有 FFmpeg！** 自己从源码编译运行，必须手动下载 `ffmpeg.exe` 并复制到 `target\debug\` 目录里，否则程序下载完分片后会在合并那一步报错 `启动 ffmpeg 失败`。按下面步骤一步步做就行。
 
-- **Rust**：安装 [rustup](https://rustup.rs/) 后执行：
+### 第 1 步：安装 Rust
 
-  ```bash
-  cargo build --release
-  ```
+到 https://rustup.rs/ 下载并安装 Rust，安装后新开一个命令行窗口，输入 `cargo --version` 能看到版本号就说明装好了。
 
-  编译完成后程序位于 `target/release/m3u8dl.exe`（Windows）或 `target/release/m3u8dl`（macOS / Linux）。
+### 第 2 步：下载源码
 
-- **FFmpeg（运行源码构建的 `m3u8dl` 时必需）**，二选一获取：
+在命令行执行（或者到 GitHub 仓库页面点绿色 `Code` → `Download ZIP` 后解压）：
 
-  1. **从本项目的 Releases 发布包里拿**：下载对应系统的压缩包，解压出其中的 `ffmpeg.exe`（Windows）或 `ffmpeg`（macOS / Linux）；
-  2. **自行下载 LGPL 版本**：
-     - Windows：到 [BtbN/FFmpeg-Builds Releases](https://github.com/BtbN/FFmpeg-Builds/releases) 下载 **`ffmpeg-master-latest-win64-lgpl.zip`**（认准文件名里的 **`lgpl`**，不要下 `gpl`），解压后取 `bin/ffmpeg.exe`；
-     - Linux：同一页面下载 **`ffmpeg-master-latest-linux64-lgpl.tar.xz`**，解压后取 `bin/ffmpeg`；
-     - macOS：可用 Releases 包里自带的 `ffmpeg`，或按 FFmpeg 官方文档从源码编译并关闭 GPL 选项（`./configure --disable-gpl`）。
+```bash
+git clone https://github.com/JourneyToGlory/rust_m3u8_downloader.git
+cd rust_m3u8_downloader
+```
 
-- **FFmpeg 放哪里**：程序启动 FFmpeg 时的查找顺序是——
-  1. 优先找**和 `m3u8dl` 可执行文件同目录**的 `ffmpeg.exe` / `ffmpeg`；
-  2. 找不到再到系统 `PATH` 里找 `ffmpeg`。
+### 第 3 步：下载 FFmpeg（必须选 LGPL 版）
 
-  所以用 `cargo run` 调试源码时，把 `ffmpeg.exe` 放到 **`target/debug/`**（和生成的 `m3u8dl.exe` 同目录）；用 `cargo build --release` 产出后放到 `target/release/`；或者放进系统 `PATH` 也可以。
+Windows 用户：
+
+1. 打开 https://github.com/BtbN/FFmpeg-Builds/releases
+2. 在文件列表里找到 **`ffmpeg-master-latest-win64-lgpl.zip`** 并下载（文件名里要有 **`lgpl`**，不要下成 `gpl`）
+3. 解压这个 zip，打开里面的 `bin` 文件夹，里面有一个 **`ffmpeg.exe`**，先记着它在哪。
+
+Linux 用户下载同一页面的 **`ffmpeg-master-latest-linux64-lgpl.tar.xz`**，解压后取 `bin/ffmpeg`。
+macOS 用户可以直接用本项目的 Releases 压缩包里自带的 `ffmpeg`。
+
+### 第 4 步：编译一次，生成 target\debug 目录
+
+在源码目录下打开命令行（cmd / PowerShell），执行：
+
+```bash
+cargo run -- --help
+```
+
+第一次会编译，等它跑完。这时源码目录里会自动出现 `target\debug\` 文件夹，里面有编译好的 `m3u8dl.exe`。
+
+### 第 5 步：把 ffmpeg.exe 复制到 target\debug 目录
+
+把第 3 步拿到的 `ffmpeg.exe` **复制到源码目录下的 `target\debug\` 文件夹里**，和 `m3u8dl.exe` 放在同一个文件夹：
+
+```text
+源码目录（例如 E:\code_rust\code\study）
+├─ Cargo.toml
+├─ src\
+└─ target\
+   └─ debug\
+      ├─ m3u8dl.exe
+      └─ ffmpeg.exe   ← 必须放在这里！和 m3u8dl.exe 在同一个目录
+```
+
+> 千万不要放到项目根目录、`src\` 或 `target\` 根目录，必须是 `target\debug\` 里面。
+> 如果以后执行 `cargo build --release` 生成发布版，要把 `ffmpeg.exe` 复制到 `target\release\` 里（和 `m3u8dl.exe` 同目录）。
+> macOS / Linux 同理：把 `ffmpeg` 复制到 `target/debug/ffmpeg`。
+
+### 第 6 步：运行
+
+```bash
+cargo run -- "https://example.com/video/index.m3u8"
+```
+
+（网址一定要加双引号，原因见下面“用法”。）下载完成后最后一行出现 `完成：...\\output.mp4` 就说明 FFmpeg 被正确调用了。
+
+> 说明：程序会优先找和自己同目录的 `ffmpeg.exe`，找不到再去系统 `PATH` 里找 `ffmpeg`。上面的做法就是把 `ffmpeg.exe` 放到 `m3u8dl.exe` 旁边，这是最省事的办法。
 
 ## 用法
 
